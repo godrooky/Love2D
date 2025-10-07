@@ -24,7 +24,8 @@ local function escapeStr(s)
   s = s:gsub('\n', '\\n')
   s = s:gsub('\r', '\\r')
   s = s:gsub('\t', '\\t')
-  s = s:gsub('[\0-\31]', function(c)
+  -- Escape all control characters using Lua's %c class
+  s = s:gsub('%c', function(c)
     return string.format('\\u%04x', string.byte(c))
   end)
   return s
