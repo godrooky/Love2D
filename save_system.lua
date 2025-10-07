@@ -52,17 +52,17 @@ local function readJson(path)
     if not love.filesystem.getInfo(path) then return nil end
     local str, size = love.filesystem.read(path)
     if not str then return nil end
-    local ok, decoded = pcall(function()
-        return love.data.decode("string", "json", str)
-    end)
-    if ok and type(decoded) == "table" then
+    local json = require("json")
+    local decoded, err = json.decode(str)
+    if decoded and type(decoded) == "table" then
         return decoded
     end
     return nil
 end
 
 local function writeJsonAtomic(path, tbl)
-    local jsonStr = love.data.encode("string", "json", tbl)
+    local json = require("json")
+    local jsonStr = json.encode(tbl)
     -- Write to tmp first
     love.filesystem.write(SAVE_TMP, jsonStr)
     -- Backup current file if exists
@@ -95,7 +95,7 @@ function SaveSystem.load(expectedVersion)
         deepMerge(data, SaveSystem.defaultSchema())
     end
 
-    local now = love.timer.getTime()
+    local now = os.time()
     local lastSave = data.lastSaveTime or now
     local offlineSeconds = math.max(0, now - lastSave)
 
@@ -110,7 +110,7 @@ end
 
 function SaveSystem.save(data)
     if not data then return end
-    data.lastSaveTime = love.timer.getTime()
+    data.lastSaveTime = os.time()
     writeJsonAtomic(SAVE_FILENAME, data)
 end
 
